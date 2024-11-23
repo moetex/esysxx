@@ -15,7 +15,7 @@ pkg_check_modules(TSS2 REQUIRED IMPORTED_TARGET
     tss2-tctildr
     tss2-rc
 )
-add_executable(esysxx main.cpp)
+add_executable(esysxx main.cpp parser.hpp)
 target_link_libraries(esysxx PRIVATE PkgConfig::TSS2)
 
 

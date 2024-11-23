@@ -8,9 +8,7 @@
 #include <tss2/tss2_esys.h>
 #include <tss2/tss2_rc.h>
 
-#include <iterator>
-#include <algorithm>
-#include <iostream>
+#include "parser.hpp"
 #include <memory>
 
 namespace esysxx {
@@ -73,10 +71,11 @@ namespace esysxx {
 }
 
 auto main(int argc, char** argv) -> int {
-    auto esysxx = esysxx::device{};
-    if (auto random_bytes = esysxx.get_random(16); random_bytes.has_value())
-        std::ranges::copy(*random_bytes , std::ostream_iterator<char>(std::cout, " "));
+    // auto esysxx = esysxx::device{};
+    // if (auto random_bytes = esysxx.get_random(16); random_bytes.has_value())
+    //     std::ranges::copy(*random_bytes , std::ostream_iterator<char>(std::cout, " "));
 
+    (void) esysxx::parser::analyse_transactions(argv[1]);
 }
 
 
