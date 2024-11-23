@@ -75,7 +75,15 @@ auto main(int argc, char** argv) -> int {
     // if (auto random_bytes = esysxx.get_random(16); random_bytes.has_value())
     //     std::ranges::copy(*random_bytes , std::ostream_iterator<char>(std::cout, " "));
 
-    (void) esysxx::parser::analyse_transactions(argv[1]);
+    using namespace esysxx::parser;
+    auto data1 = analyse_transactions(argv[1]);
+    for (auto& data : data1){
+        auto frame = data.to_register_access_frame();
+        std::println("frame[read: {}, address:{:#X}, data: {}]", frame.read, frame.register_address, frame.data);
+        std::println("--------------------------------------------------");
+    }
+
+
 }
 
 
