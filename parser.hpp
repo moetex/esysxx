@@ -16,22 +16,33 @@ namespace esysxx::parser {
         std::uint8_t mosi;
         std::uint8_t miso;
     };
-
+    
+    struct tcg_header {
+        std::uint16_t tag;
+        std::uint32_t size;
+        std::uint32_t code;
+    };
+    
     struct register_access_frame final {
         bool read;
         std::uint32_t register_address;
         std::vector<std::uint8_t> data;
+
+        [[nodiscard]] auto to_tcg() -> tcg_header;
     };
     
-    struct transaction {
+    struct transaction final {
         std::vector<std::uint8_t> mosi, miso;
 
-        [[nodiscard]] auto to_register_access_frame() -> register_access_frame;
+        [[nodiscard]] auto to_register_access_frame() const -> register_access_frame;
+        
+        [[nodiscard]] static auto to_register_access_frames(const std::vector<transaction>& transaction) -> 
+            std::vector<register_access_frame>;
     };
 
-    [[nodiscard]] auto analyse_transactions(std::string_view path) -> std::vector<transaction>;
+    [[nodiscard]] auto parse_transactions(std::string_view path) -> std::vector<transaction>;
     
-
+    auto filter_frames(std::vector<register_access_frame>& frames) -> void;
 }
 
 

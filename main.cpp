@@ -4,6 +4,7 @@
 #include <vector>
 #include <cstdint>
 #include <cassert>
+#include <iostream>
 
 #include <tss2/tss2_esys.h>
 #include <tss2/tss2_rc.h>
@@ -59,7 +60,7 @@ namespace esysxx {
             if (response_code != TPM2_RC_SUCCESS) return std::unexpected(tpm_error::get_capability_error);
             return capability->data.tpmProperties.tpmProperty[0].value;
         }
-        
+
     private:
        constexpr static auto _context_deleter = [](ESYS_CONTEXT* context) { if (context != nullptr) Esys_Finalize(&context); }; 
        std::unique_ptr<ESYS_CONTEXT, decltype(_context_deleter)> _context { nullptr, _context_deleter };
@@ -70,20 +71,44 @@ namespace esysxx {
 
 }
 
+auto parse_spi_communication(std::string_view path) -> void {
+    
+    const auto transactions = esysxx::parser::parse_transactions(path);
+    auto frames = std::vector{ esysxx::parser::transaction::to_register_access_frames(transactions) };
+    esysxx::parser::filter_frames(frames);
+
+    // filtered frames
+    for (auto& frame : frames){
+        std::println("Frame: [Operation: {} address: {}, data: {}]",
+            frame.read ? "read from" : "write to", 
+            frame.register_address == 0xD40024 ? "FIFO" : std::format("{:X}", frame.register_address), 
+            frame.data | std::views::drop(10)
+        );
+
+        auto tcg = frame.to_tcg();
+        auto code_to_string = [](std::uint32_t code, bool read){
+            if(read) return code == 0x00 ? "Success" : "Failure";
+            switch(code){
+                case 0x17B: return "GetRandom";
+                default: return "Unknown code";
+            }
+        };
+
+        std::println("TCG Header: [tag: {}, size: {}, code: {}]\n", 
+            tcg.tag == 0x8001 ? "NO_SESSION" : std::format("{:X}", tcg.tag), 
+            tcg.size, 
+            code_to_string(tcg.code, frame.read)
+        );
+    }
+}
+
+
 auto main(int argc, char** argv) -> int {
     // auto esysxx = esysxx::device{};
     // if (auto random_bytes = esysxx.get_random(16); random_bytes.has_value())
     //     std::ranges::copy(*random_bytes , std::ostream_iterator<char>(std::cout, " "));
 
-    using namespace esysxx::parser;
-    auto data1 = analyse_transactions(argv[1]);
-    for (auto& data : data1){
-        auto frame = data.to_register_access_frame();
-        std::println("frame[read: {}, address:{:#X}, data: {}]", frame.read, frame.register_address, frame.data);
-        std::println("--------------------------------------------------");
-    }
-
-
+    parse_spi_communication(argv[1]);
 }
 
 
