@@ -28,7 +28,7 @@ namespace esysxx::parser {
         std::uint32_t register_address;
         std::vector<std::uint8_t> data;
 
-        [[nodiscard]] auto to_tcg() -> tcg_header;
+        [[nodiscard]] auto to_tcg() const -> tcg_header;
     };
     
     struct transaction final {

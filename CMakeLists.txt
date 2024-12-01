@@ -15,7 +15,19 @@ pkg_check_modules(TSS2 REQUIRED IMPORTED_TARGET
     tss2-tctildr
     tss2-rc
 )
-add_executable(esysxx main.cpp parser.hpp parser.cpp)
-target_link_libraries(esysxx PRIVATE PkgConfig::TSS2)
+
+
+include(FetchContent)
+FetchContent_Declare(
+    fmt
+    GIT_REPOSITORY https://github.com/fmtlib/fmt
+    GIT_TAG 11.0.2
+)
+
+FetchContent_MakeAvailable(fmt)
+
+
+add_executable(esysxx main.cpp device.hpp parser.hpp parser.cpp)
+target_link_libraries(esysxx PRIVATE PkgConfig::TSS2 fmt::fmt)
 
 

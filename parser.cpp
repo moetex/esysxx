@@ -94,16 +94,16 @@ namespace esysxx::parser{
 
         if (frames.size() < 2) return;
 
-        for (std::size_t i { 1 }; i < frames.size(); ++i) {
+        for (std::size_t i { 1 }; i < frames.size(); ) {
             if(frames.at(i - 1).read == frames.at(i).read) {
-                frames.at(i - 1).data.append_range( frames.at(i).data );
+                frames.at(i - 1).data.insert(frames.at(i - 1).data.end(), frames.at(i).data.begin(), frames.at(i).data.end());
                 frames.erase(frames.begin() + i);
-            } 
+            } else ++i;
         }
 
     }
 
-    auto register_access_frame::to_tcg() -> tcg_header {
+    auto register_access_frame::to_tcg() const -> tcg_header {
         return {
             .tag = static_cast<std::uint16_t>(
                 static_cast<std::uint16_t>(data[1]) | 
@@ -111,18 +111,18 @@ namespace esysxx::parser{
             ),
                 
             .size = static_cast<std::uint32_t>(
-                static_cast<std::uint32_t>(data[5]) | 
-                static_cast<std::uint32_t>(data[4]) << 8 | 
+                static_cast<std::uint32_t>(data[5]) |
+                static_cast<std::uint32_t>(data[4]) << 8 |
                 static_cast<std::uint32_t>(data[3]) << 16 |
-                static_cast<std::uint32_t>(data[2]) << 24  
+                static_cast<std::uint32_t>(data[2]) << 24
             ),
 
             .code = static_cast<std::uint32_t>(
-                static_cast<std::uint32_t>(data[9]) | 
-                static_cast<std::uint32_t>(data[8]) << 8 | 
+                static_cast<std::uint32_t>(data[9]) |
+                static_cast<std::uint32_t>(data[8]) << 8 |
                 static_cast<std::uint32_t>(data[7]) << 16 |
-                static_cast<std::uint32_t>(data[6]) << 24  
-            )    
+                static_cast<std::uint32_t>(data[6]) << 24
+            )
         };
     } 
 
